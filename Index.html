@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,21 +7,60 @@
 <title>Roses for Ken ❤️</title>
 
 <style>
-* { margin: 0; padding: 0; }
-body {
-    background: black;
-    overflow: hidden;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
+
+body {
+    background: radial-gradient(circle, #350817, #080008 75%);
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: monospace;
+}
+
 canvas {
     display: block;
-    width: 100vw;
+    width: 100%;
     height: 100vh;
+}
+
+.message {
+    position: absolute;
+    top: 86%;
+    width: 100%;
+    text-align: center;
+    color: #ff7899;
+    text-shadow: 0 0 10px #ff1744, 0 0 25px #ff1744;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    animation: glow 2s infinite alternate;
+}
+
+.subtitle {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #ffc1d1;
+    letter-spacing: 2px;
+}
+
+@keyframes glow {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
 }
 </style>
 </head>
+
 <body>
 
 <canvas id="rose"></canvas>
+
+<div class="message">
+    I LOVE YOU KEN ❤️
+    <div class="subtitle">MADE WITH LOVE 🌹</div>
+</div>
 
 <script>
 const canvas = document.getElementById("rose");
@@ -29,145 +69,169 @@ const ctx = canvas.getContext("2d");
 let w, h, time = 0;
 
 function resize() {
-    canvas.width = innerWidth;
-    canvas.height = innerHeight;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
     w = canvas.width;
     h = canvas.height;
 }
 resize();
+
 window.addEventListener("resize", resize);
 
-const chars = "ILOVEYOUKEN@#$%&*+";
-const red = ["#ff1744","#ff4569","#e60033","#ff8299","#ffb3c1"];
+const colors = [
+    "#ff1744",
+    "#ff4569",
+    "#e60033",
+    "#ff8299",
+    "#ffb3c1"
+];
 
-function write(x,y,char,color,size=12) {
+function write(x, y, char, color, size = 13) {
     ctx.fillStyle = color;
     ctx.font = size + "px monospace";
-    ctx.fillText(char,x,y);
+    ctx.fillText(char, x, y);
 }
 
-function rose(cx,cy,r,phase) {
+function rose(cx, cy, radius, phase) {
+
     let sway = Math.sin(time + phase) * 3;
     cx += sway;
 
-    // Outer rose petals
-    for(let layer=0; layer<4; layer++) {
-        let count = 12 + layer * 3;
+    // Rose petals
+    for (let layer = 0; layer < 5; layer++) {
 
-        for(let i=0; i<count; i++) {
-            let angle = (i/count)*Math.PI*2 + layer*0.2;
+        let count = 12 + layer * 4;
 
-            let distance = r * (0.25 + layer*0.19);
-            let x = cx + Math.cos(angle)*distance;
-            let y = cy + Math.sin(angle)*distance*0.8;
+        for (let i = 0; i < count; i++) {
 
-            let color = red[(i+layer)%red.length];
+            let angle = i / count * Math.PI * 2 + layer * 0.2;
 
-            for(let j=0; j<4; j++) {
-                let px = x + Math.cos(angle)*j*4;
-                let py = y + Math.sin(angle)*j*3;
+            let distance = radius * (0.2 + layer * 0.16);
 
+            let x = cx + Math.cos(angle) * distance;
+            let y = cy + Math.sin(angle) * distance * 0.8;
+
+            let color = colors[(i + layer) % colors.length];
+
+            for (let j = 0; j < 4; j++) {
+
+                let px = x + Math.cos(angle) * j * 4;
+                let py = y + Math.sin(angle) * j * 3;
+
+                let chars = "@*+%";
                 let char = chars[
-                    Math.floor(time*3+i+j+layer)%chars.length
+                    Math.floor(time * 3 + i + j) % chars.length
                 ];
 
-                write(px,py,char,color,11);
+                write(px, py, char, color, 12);
             }
         }
     }
 
-    // Rose spiral center
-    for(let i=0;i<35;i++) {
-        let angle = i*0.35 + time*0.2;
-        let distance = i*0.65;
+    // Rose center
+    for (let i = 0; i < 35; i++) {
 
-        let x = cx + Math.cos(angle)*distance;
-        let y = cy + Math.sin(angle)*distance*0.8;
+        let angle = i * 0.35 + time * 0.2;
+        let distance = i * 0.65;
 
-        write(x,y,"@", "#ff7894",12);
+        let x = cx + Math.cos(angle) * distance;
+        let y = cy + Math.sin(angle) * distance * 0.8;
+
+        write(x, y, "@", "#ff7894", 12);
     }
 }
 
-function stem(x1,y1,x2,y2) {
-    for(let t=0;t<1;t+=0.025) {
-        let wave = Math.sin(time*0.8+t*3)*4;
-        let x = x1+(x2-x1)*t+wave;
-        let y = y1+(y2-y1)*t;
+function stem(x1, y1, x2, y2) {
 
-        write(x,y,"|","#55b957",12);
+    for (let t = 0; t < 1; t += 0.025) {
+
+        let wave = Math.sin(time * 0.8 + t * 3) * 4;
+
+        let x = x1 + (x2 - x1) * t + wave;
+        let y = y1 + (y2 - y1) * t;
+
+        write(x, y, "|", "#55b957", 13);
     }
 }
 
-function leaf(x,y,side) {
-    for(let i=0;i<9;i++) {
+function leaf(x, y, side) {
+
+    for (let i = 0; i < 10; i++) {
+
         write(
-            x+i*side*4,
-            y-i*2,
-            ["*","+","x","%"][i%4],
+            x + i * side * 4,
+            y - i * 2,
+            ["*", "+", "x", "%"][i % 4],
             "#48c66a",
-            12
+            13
         );
     }
 }
 
+function drawSparkles() {
+
+    for (let i = 0; i < 45; i++) {
+
+        let x = (i * 83) % w;
+        let y = (i * 67) % h;
+
+        let opacity = 0.4 + Math.abs(Math.sin(time + i));
+
+        ctx.globalAlpha = opacity;
+
+        write(x, y, "*", "#ff91ad", 12);
+    }
+
+    ctx.globalAlpha = 1;
+}
+
 function draw() {
-    ctx.clearRect(0,0,w,h);
+
+    ctx.clearRect(0, 0, w, h);
     time += 0.025;
 
-    let center = w/2;
-    let base = h*0.77;
+    let center = w / 2;
+    let base = h * 0.76;
+
+    let scale = Math.min(w / 390, 1.3);
 
     let roses = [
-        {x:-65,y:-130,r:43},
-        {x:0,y:-190,r:52},
-        {x:65,y:-135,r:43},
-        {x:-110,y:-75,r:35},
-        {x:110,y:-75,r:35}
+        { x: -65, y: -130, r: 43 },
+        { x: 0, y: -190, r: 52 },
+        { x: 65, y: -135, r: 43 },
+        { x: -110, y: -75, r: 35 },
+        { x: 110, y: -75, r: 35 }
     ];
+
+    ctx.save();
+    ctx.translate(center, base);
+    ctx.scale(scale, scale);
+    ctx.translate(-center, -base);
 
     // Stems
     roses.forEach(r => {
-        stem(center+r.x,base+r.y,center,base);
+        stem(center + r.x, base + r.y, center, base);
     });
 
     // Leaves
-    leaf(center-20,base-60,-1);
-    leaf(center+15,base-90,1);
-    leaf(center-35,base-130,-1);
-    leaf(center+30,base-145,1);
+    leaf(center - 20, base - 60, -1);
+    leaf(center + 15, base - 90, 1);
+    leaf(center - 35, base - 130, -1);
+    leaf(center + 30, base - 145, 1);
 
     // Roses
-    roses.forEach((r,i) => {
-        rose(center+r.x,base+r.y,r.r,i);
+    roses.forEach((r, i) => {
+        rose(center + r.x, base + r.y, r.r, i);
     });
 
-    // Ribbon
-    for(let i=-25;i<=25;i+=5) {
-        write(center+i,base,"=","#d9b15a",14);
+    // Golden ribbon
+    for (let i = -25; i <= 25; i += 5) {
+        write(center + i, base, "=", "#e8c56b", 15);
     }
 
-    // Message
-    ctx.textAlign="center";
-    ctx.shadowBlur=15;
-    ctx.shadowColor="#ff1744";
-    ctx.fillStyle="#ff5677";
-    ctx.font="bold 21px monospace";
-    ctx.fillText("I LOVE YOU KEN",center,h*0.90);
+    ctx.restore();
 
-    ctx.shadowBlur=0;
-    ctx.fillStyle="#75b957";
-    ctx.font="11px monospace";
-    ctx.fillText("MADE WITH LOVE ❤️",center,h*0.94);
-
-    ctx.textAlign="left";
-
-    // Sparkles
-    for(let i=0;i<35;i++) {
-        let x=(i*83)%w;
-        let y=(i*67)%h;
-
-        write(x,y,"*", "#ff6685",10);
-    }
+    drawSparkles();
 
     requestAnimationFrame(draw);
 }
